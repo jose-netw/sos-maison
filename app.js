@@ -1,8 +1,11 @@
 // SOS Maison — logique de l'interface (fonctionne sans internet).
 "use strict";
-const VERSION = "1.1";
+const VERSION = "1.2";
 const V = document.getElementById("view");
 const N = window.Android || null;          // pont vers l'app Android (absent dans un navigateur)
+// Hauteur des barres du téléphone transmise par l'app Android (en px CSS).
+window.setInsets = (t, b) => { const r = document.documentElement.style; r.setProperty("--sat", t + "px"); r.setProperty("--sab", b + "px"); };
+if (N && N.insets) { const i = String(N.insets()).split(","); setInsets(+i[0] || 0, +i[1] || 0); }
 const LVL = { v: "Faisable", o: "Prudence", r: "Pro obligatoire" };
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, " ").replace(/\s+/g, " ");

@@ -1,6 +1,6 @@
 // Garde SOS Maison en cache pour qu'elle marche sans connexion (même pendant une coupure).
 // VERSION est mise à jour automatiquement par sync.sh.
-const VERSION = "sosmaison-1.1-202612051242";
+const VERSION = "sosmaison-1.2-202612051253";
 const FILES = ["./", "index.html", "app.css", "app.js", "data.js", "manifest.webmanifest",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 

@@ -1,6 +1,10 @@
 :root {
   --bleu: #16324F; --bleu2: #23507E; --fond: #F3F5F8; --carte: #fff; --texte: #1D2733; --gris: #66717F;
   --ligne: #E1E6EC; --rouge: #C62828; --vert: #2E7D32; --orange: #E8590C; --jaune: #F4B400;
+  /* Hauteur des barres du téléphone : fournie par l'app Android (--sat/--sab) ou par Safari (env). */
+  --top: max(var(--sat, 0px), env(safe-area-inset-top, 0px));
+  --bot: max(var(--sab, 0px), env(safe-area-inset-bottom, 0px));
+  --navh: 64px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; }
@@ -9,19 +13,24 @@ html, body { margin: 0; background: var(--fond); color: var(--texte);
 a { color: var(--bleu2); text-decoration: none; }
 header#top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px;
   background: linear-gradient(135deg, var(--bleu), var(--bleu2)); color: #fff; min-height: 56px;
-  padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left)); }
+  padding: calc(10px + var(--top)) calc(12px + env(safe-area-inset-right, 0px)) 10px calc(12px + env(safe-area-inset-left, 0px)); }
 header h1 { flex: 1; font-size: 19px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #back { background: none; border: 0; color: #fff; font-size: 34px; line-height: 1; padding: 0 8px 4px 0; display: none; }
 body.sub #back { display: block; }
 #sos { background: var(--rouge); color: #fff; font-weight: 700; padding: 7px 12px; border-radius: 20px; font-size: 15px;
   box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
-main { padding: 14px 14px 96px; max-width: 720px; margin: 0 auto; }
-nav#nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #fff; border-top: 1px solid var(--ligne);
-  padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
-nav#nav a { flex: 1; text-align: center; font-size: 12.5px; color: var(--gris); padding: 7px 0 8px; }
-nav#nav a span { display: block; font-size: 22px; line-height: 1.2; filter: grayscale(1); opacity: .65; }
-nav#nav a.on { color: var(--bleu); font-weight: 700; }
-nav#nav a.on span { filter: none; opacity: 1; }
+main { padding: 14px 14px calc(var(--navh) + var(--bot) + 24px); max-width: 720px; margin: 0 auto; }
+/* Barre d'onglets : collée au bas de l'écran, fond blanc qui passe sous la barre du téléphone. */
+nav#nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; display: flex; justify-content: space-around;
+  background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--ligne); box-shadow: 0 -4px 16px rgba(16,30,50,.06);
+  padding: 6px 4px calc(6px + var(--bot)); }
+nav#nav a { flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 12px; font-weight: 600; color: var(--gris); padding: 2px 0; }
+nav#nav a span { display: flex; align-items: center; justify-content: center; width: 58px; height: 32px; border-radius: 16px;
+  font-size: 20px; filter: grayscale(1); opacity: .55; transition: background .2s, opacity .2s; }
+nav#nav a.on { color: var(--bleu); font-weight: 800; }
+nav#nav a.on span { background: #DCE8F7; filter: none; opacity: 1; }
 
 h2 { font-size: 17px; margin: 22px 2px 10px; color: var(--bleu); }
 h3 { font-size: 16px; margin: 0 0 6px; }
@@ -107,7 +116,7 @@ textarea { min-height: 80px; }
 .legend { display: flex; flex-direction: column; gap: 6px; text-align: left; margin: 12px 0; }
 .legend div { display: flex; gap: 10px; align-items: center; }
 .empty { text-align: center; color: var(--gris); padding: 24px 10px; }
-.toast { position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px;
+.toast { position: fixed; bottom: calc(var(--navh) + var(--bot) + 16px); left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px;
   border-radius: 20px; font-size: 15px; z-index: 50; opacity: 0; transition: opacity .25s; pointer-events: none; }
 .toast.show { opacity: .95; }
 .warn-banner { display: block; background: #FFF4E5; border: 1.5px solid #FFD8A8; color: #8A3B00; border-radius: 12px; padding: 12px 14px; margin: 10px 0; font-weight: 600; }
