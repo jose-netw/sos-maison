@@ -1,6 +1,6 @@
 {
- "versionCode": 4,
- "versionName": "1.3",
- "notes": "Nouvel écran d'accueil (météo et alertes, actualités logement, produits rappelés), contacts de votre commune (mairie, déchetterie, encombrants…) et mises à jour automatiques.",
- "apk": "https://github.com/jose-netw/sos-maison/releases/download/v1.3/SosMaison.apk"
+ "versionCode": 5,
+ "versionName": "1.4",
+ "notes": "Nouveau : modes d'emploi. L'application trouve sur internet la notice de vos appareils et la garde sur le téléphone, lisible même sans connexion.",
+ "apk": "https://github.com/jose-netw/sos-maison/releases/download/v1.4/SosMaison.apk"
 }

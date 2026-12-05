@@ -235,7 +235,10 @@ function viewAccueil() {
       <a href="#codes"><span>🔢</span><b>Codes erreur</b><small>Chaudière, lave-linge</small></a>
       <a href="#carnet"><span>📒</span><b>Mon carnet</b><small>Appareils, entretiens</small></a>
       <a href="#contacts"><span>📞</span><b>Contacts</b><small>Mairie, déchetterie</small></a>
-      <a href="#pros"><span>🧰</span><b>Trouver un pro</b><small>Prix, anti-arnaque</small></a>
+      <a href="#pros"><span>🧰</span><b>Trouver un pro</b><small>Prix, bien choisir</small></a>
+      <a href="#notice"><span>📘</span><b>Modes d'emploi</b><small>Notices de vos appareils</small></a>
+      <a href="#arnaque"><span>🛡️</span><b>Anti-arnaque</b><small>Vos droits</small></a>
+      <a href="#reglages"><span>⚙️</span><b>Réglages</b><small>Sauvegarde, à propos</small></a>
     </div>
     <div id="j-al"></div>
     <div>${late ? `<a class="warn-banner" href="#carnet/entretien">⏰ ${late} entretien${late > 1 ? "s" : ""} en retard : voir le carnet</a>`

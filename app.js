@@ -1,6 +1,6 @@
 // SOS Maison — logique de l'interface (fonctionne sans internet).
 "use strict";
-const VERSION = "1.3";
+const VERSION = "1.4";
 const V = document.getElementById("view");
 const N = window.Android || null;          // pont vers l'app Android (absent dans un navigateur)
 // Hauteur des barres du téléphone transmise par l'app Android (en px CSS).
@@ -50,7 +50,6 @@ function stepHtml(s) {
 }
 const callBtn = (label, num) => `<a class="call" href="tel:${tel(num)}"><span>📞 ${esc(label)}</span><b>${esc(fmtTel(num))}</b></a>`;
 const mapsUrl = q => "https://www.google.com/maps/search/" + encodeURIComponent(q) + "/";
-const noticeUrl = (marque, modele) => "https://www.google.com/search?q=" + encodeURIComponent("notice " + marque + " " + (modele || "") + " pdf");
 function go(h) { location.hash = h; }
 const IOS = !N && /iphone|ipad|ipod/i.test(navigator.userAgent);
 const INSTALLED = !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
@@ -301,7 +300,7 @@ function tabAppareils(ct) {
     return `<div class="card"><div class="app">${ph ? `<img src="${ph}" alt="">` : `<div class="ph">${(byId(CATS, ty[2]) || { ico: "🔧" }).ico}</div>`}
       <div style="flex:1"><b>${esc(a.nom || ty[1])}</b><div class="muted">${esc([a.marque, a.modele].filter(Boolean).join(" · ") || ty[1])}</div>${gar}</div></div>
       ${a.notes ? `<p class="muted">${esc(a.notes)}</p>` : ""}
-      <div>${a.marque ? `<a class="btn small light" href="${noticeUrl(a.marque, a.modele)}">📄 Notice</a>` : ""}
+      <div><a class="btn small light" href="#notice/${a.id}">📘 ${a.notice ? "Mode d'emploi" : "Trouver la notice"}</a>
       ${ty[3] ? `<a class="btn small light" href="#codes/${encodeURIComponent(ty[3])}/${encodeURIComponent(a.marque || "")}">🔢 Codes</a>` : ""}
       ${ty[2] ? `<a class="btn small light" href="#cat/${ty[2]}">🛠️ Dépanner</a>` : ""}
       <a class="btn small light" href="#carnet/app/${a.id}">✏️ Modifier</a></div></div>`;
@@ -339,7 +338,7 @@ function formAppareil(id) {
   };
   const del = document.getElementById("del");
   if (del) del.onclick = () => { if (!confirm("Supprimer cet appareil ?")) return;
-    S.appareils = S.appareils.filter(x => x.id !== a.id); photo(a.id, null); save(); syncRappels(); done("carnet/appareils"); };
+    S.appareils = S.appareils.filter(x => x.id !== a.id); photo(a.id, null); if (N && N.noticeDelete) N.noticeDelete(a.id); save(); syncRappels(); done("carnet/appareils"); };
 }
 
 function resize(file, max, cb) {
