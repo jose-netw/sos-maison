@@ -1,6 +1,6 @@
 // SOS Maison — logique de l'interface (fonctionne sans internet).
 "use strict";
-const VERSION = "1.4";
+const VERSION = "1.5";
 const V = document.getElementById("view");
 const N = window.Android || null;          // pont vers l'app Android (absent dans un navigateur)
 // Hauteur des barres du téléphone transmise par l'app Android (en px CSS).
@@ -527,7 +527,7 @@ function viewReglages() {
     <div class="card"><h3>📍 Votre commune</h3><p class="muted">Pour la météo, les contacts de la mairie et de la déchetterie, et le bon numéro Enedis.</p>
       <p><b>${S.ville ? esc(S.ville.nom) + " (" + esc(S.ville.cp) + ")" : "Non renseignée"}</b></p><a class="btn light" href="#ville">${S.ville ? "Changer de commune" : "Indiquer ma commune"}</a>
       <label>Département (rempli automatiquement)</label><input id="dept" maxlength="3" inputmode="numeric" placeholder="ex. : 69" value="${esc(S.dept)}"></div>
-    <div class="card"><h3>🌐 Infos en ligne</h3><p class="muted">À chaque ouverture, l'app récupère la météo (Météo-France), les actualités logement (service-public.gouv.fr), les rappels de produits (RappelConso), les contacts de votre commune (annuaire officiel, ADEME) et vérifie s'il existe une mise à jour. Seule votre commune est utilisée, jamais votre adresse. Sans connexion, tout le reste marche normalement.</p>
+    <div class="card"><h3>🌐 Infos en ligne</h3><p class="muted">À chaque ouverture, l'app récupère la météo (Météo-France), les actualités logement (service-public.gouv.fr), les rappels de produits (RappelConso), les contacts de votre commune (annuaire officiel, ADEME) et vérifie s'il existe une mise à jour. La recherche de notices interroge DuckDuckGo et modesdemploi.fr avec la marque et le modèle de l'appareil. Seule votre commune est utilisée, jamais votre adresse. Sans connexion, tout le reste marche normalement.</p>
       <button class="btn light" id="majchk">🔄 Vérifier les mises à jour</button></div>
     <div class="card"><h3>💾 Sauvegarde</h3><p class="muted">Vos données restent sur ce téléphone. Pour les garder en cas de changement de téléphone, exportez-les (sans les photos).</p>
       <button class="btn light" id="exp">Exporter mes données</button>
@@ -536,9 +536,11 @@ function viewReglages() {
     <div class="card"><h3>ℹ️ À propos</h3><p><b>SOS Maison</b> version ${VERSION}<br>Créé par José</p>
       <p class="muted">${PB.length} pannes guidées · ${CODES.length} codes erreur · fonctionne sans internet.</p>
       <p class="muted">Les conseils de cette application sont donnés à titre indicatif, pour des interventions simples. Ils ne remplacent pas la notice de vos appareils ni l'avis d'un professionnel. En cas de doute, et pour tout ce qui touche au gaz ou à l'intérieur du tableau électrique, faites appel à un professionnel qualifié.</p>
-      <a class="btn no" href="#bienvenue">Revoir l'écran d'accueil</a></div>`;
+      <a class="btn no" href="#bienvenue">Revoir l'écran d'accueil</a>
+      <p class="muted" style="text-align:center"><a href="https://jose-netw.github.io/sos-maison/confidentialite.html">Politique de confidentialité</a></p></div>`;
   document.getElementById("dept").oninput = e => { S.dept = e.target.value.trim().toUpperCase(); save(); };
   document.getElementById("majchk").onclick = async e => {
+    if (PLAY) { location.href = PLAY_URL; return; }
     e.target.textContent = "Vérification…";
     const m = await checkMaj(); viewAccueil.maj = m;
     if (m.ok && m.plus) { if (confirm("Nouvelle version " + m.v.versionName + " disponible. L'installer maintenant ?")) majGo(m); }

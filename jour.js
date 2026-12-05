@@ -192,7 +192,10 @@ function rappelHtml(x) {
 // ───────── Mise à jour de l'application ─────────
 const vnum = s => String(s || "0").split(".").map(Number).reduce((a, x, i) => a + x * Math.pow(1000, 2 - i), 0);
 let majVue = 0;   // vérifiée une fois par ouverture de l'app
+const PLAY = !!(N && N.playStore && N.playStore());   // installée depuis le Play Store : il gère les mises à jour
+const PLAY_URL = "https://play.google.com/store/apps/details?id=app.sos.maison";
 async function checkMaj() {
+  if (PLAY) return { ok: false, play: true };
   try {
     const v = await getJSON(SITE + "version.json?t=" + Date.now(), 10000, { cache: "no-store" });
     majVue = Date.now();
@@ -201,6 +204,7 @@ async function checkMaj() {
   } catch (e) { return { ok: false }; }
 }
 function majHtml(m) {
+  if (m.play) return `<p class="muted center">✅ Version ${VERSION} · mises à jour automatiques par le <a href="${PLAY_URL}">Play Store</a></p>`;
   if (!m.ok) return `<p class="muted center">📴 Version ${VERSION} · vérification des mises à jour impossible (pas de connexion)</p>`;
   if (!m.plus) return `<p class="muted center">✅ SOS Maison est à jour (version ${VERSION}) · vérifié ${depuis(majVue)}</p>`;
   return `<div class="card maj"><h3>🆕 Nouvelle version ${esc(m.v.versionName)} disponible</h3>
