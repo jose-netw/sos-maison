@@ -24,13 +24,15 @@
 </header>
 <main id="view"></main>
 <nav id="nav">
-  <a href="#" data-t="home"><span>🛠️</span>Dépanner</a>
+  <a href="#" data-t="accueil"><span>🏠</span>Accueil</a>
+  <a href="#depanner" data-t="home"><span>🛠️</span>Dépanner</a>
   <a href="#codes" data-t="codes"><span>🔢</span>Codes</a>
   <a href="#carnet" data-t="carnet"><span>📒</span>Carnet</a>
-  <a href="#pros" data-t="pros"><span>🧰</span>Pros</a>
+  <a href="#contacts" data-t="contacts"><span>📞</span>Contacts</a>
 </nav>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="jour.js"></script>
 <script>
   // Version web (iPhone) : garde l'app en cache pour qu'elle marche sans connexion.
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) navigator.serviceWorker.register("sw.js");

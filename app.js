@@ -1,6 +1,6 @@
 // SOS Maison — logique de l'interface (fonctionne sans internet).
 "use strict";
-const VERSION = "1.2";
+const VERSION = "1.3";
 const V = document.getElementById("view");
 const N = window.Android || null;          // pont vers l'app Android (absent dans un navigateur)
 // Hauteur des barres du téléphone transmise par l'app Android (en px CSS).
@@ -39,7 +39,7 @@ function toast(t) {
   el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2200);
 }
 const tel = n => String(n).replace(/[^0-9+]/g, "");
-const fmtTel = n => { n = tel(n); if (/^08\d{8}$/.test(n)) return n.replace(/^0(\d{3})(\d{2})(\d{2})(\d{2})$/, "0 $1 $2 $3 $4");
+const fmtTel = n => { n = tel(n).replace(/^\+33/, "0"); if (/^08\d{8}$/.test(n)) return n.replace(/^0(\d{3})(\d{2})(\d{2})(\d{2})$/, "0 $1 $2 $3 $4");
   return n.length === 10 ? n.replace(/(\d{2})(?=\d)/g, "$1 ") : n; };
 // Texte d'une étape : « Titre d'une autre fiche » devient un lien vers cette fiche.
 function stepHtml(s) {
@@ -79,7 +79,7 @@ const R = {
 function render() {
   const parts = decodeURIComponent(location.hash.replace(/^#\/?/, "")).split("/");
   if (!S.vu && parts[0] !== "bienvenue") { location.replace("#bienvenue"); return; }
-  const f = R[parts[0]] || home;
+  const f = R[parts[0]] || R[""];
   document.getElementById("nav").style.display = "";
   V.innerHTML = "";
   f(...parts.slice(1));
@@ -89,13 +89,12 @@ window.addEventListener("hashchange", render);
 
 // ───────── Accueil ─────────
 function home() {
-  title("SOS Maison", false); nav("home");
+  title("🛠️ Dépanner", false); nav("home");
   const late = ENT.filter(t => S.entretien[t.id] && S.entretien[t.id].on && due(t) !== null && days(due(t)) < 0).length;
   V.innerHTML = `
     <input class="search" id="q" type="search" placeholder="Votre panne (ex. : fuite, F28…)" autocomplete="off">
     <div id="res"></div>
     <div id="homebody">
-      ${IOS && !INSTALLED ? `<div class="info">📲 <b>Installez SOS Maison</b> : touchez <b>Partager</b> en bas de Safari, puis <b>« Sur l'écran d'accueil »</b>. L'app marchera ensuite sans connexion.</div>` : ""}
       <a class="bigsos" href="#urgence"><span class="i">🚨</span><span>Urgence<small>Gaz, monoxyde, feu, fuite, coupure, lampe torche</small></span></a>
       ${late ? `<a class="warn-banner" href="#carnet/entretien">⏰ ${late} entretien${late > 1 ? "s" : ""} en retard : voir le carnet</a>` : ""}
       <h2>Quel est le problème ?</h2>
@@ -112,6 +111,9 @@ function home() {
     </div>`;
   const q = document.getElementById("q");
   q.addEventListener("input", () => search(q.value));
+  // Recherche lancée depuis l'écran d'accueil
+  const pend = sessionStorage.getItem("q");
+  if (pend) { sessionStorage.removeItem("q"); q.value = pend; search(pend); }
 }
 
 function search(q) {
@@ -230,13 +232,14 @@ function viewUrg(open) {
       ${u.d ? `<p>${esc(u.d)}</p>` : ""}
       <ol class="steps">${u.e.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
       ${(u.calls || []).map(c => callBtn(c[0], c[1])).join("")}
-      ${u.enedis ? (en ? callBtn(en[0], en[1]) : `<p class="muted">Numéro Enedis : indiquez votre département dans <a href="#reglages">Réglages</a>, ou regardez votre facture d'électricité.</p>`) : ""}
+      ${u.enedis ? (en ? callBtn(en[0], en[1]) : `<p class="muted">Numéro Enedis : indiquez <a href="#ville">votre commune</a>, ou regardez votre facture d'électricité.</p>`) : ""}
       ${u.pb ? `<a class="btn light" href="#pb/${u.pb}">Ensuite : diagnostic guidé ›</a>` : ""}
     </div></details>`).join("")}
     <h2>Numéros d'urgence</h2>
     ${callBtn("Urgences (Europe)", "112")}${callBtn("Pompiers", "18")}${callBtn("SAMU", "15")}${callBtn("Police / gendarmerie", "17")}
     ${callBtn("Urgences par SMS (sourds, malentendants)", "114")}${callBtn("GRDF Urgence Sécurité Gaz", "0800473333")}
     ${en ? callBtn(en[0], en[1]) : ""}
+    ${urgenceCommune()}
     ${S.numeros.length ? `<h2>Mes numéros</h2>${S.numeros.map(x => callBtn(x.l, x.n)).join("")}` : ""}
     <a class="btn light" href="#carnet/numeros">+ Ajouter mes numéros (plombier, assurance, syndic…)</a>`;
   const t = document.getElementById("torch");
@@ -472,14 +475,14 @@ function formNumero(id) {
 
 // ───────── Pros ─────────
 function viewPros() {
-  title("🧰 Trouver un pro", false); nav("pros");
+  title("🧰 Trouver un pro", false); nav("contacts");
   V.innerHTML = `<p class="muted">Quel professionnel vous faut-il ?</p>
     <div class="list">${Object.keys(PROS).map(k => `<a href="#pro/${k}"><span class="i">${PROS[k].ico}</span><span>${esc(PROS[k].n)}</span></a>`).join("")}</div>
     <a class="bigsos" href="#arnaque" style="background:linear-gradient(135deg,#2B8A3E,#1E6B2E)"><span class="i">🛡️</span><span>Anti-arnaque<small>Vos droits et les signaux d'alerte</small></span></a>`;
 }
 function viewPro(id) {
   const p = PROS[id]; if (!p) return viewPros();
-  title(p.ico + " " + p.n, true); nav("pros");
+  title(p.ico + " " + p.n, true); nav("contacts");
   V.innerHTML = proCard(id) + `
     <div class="card"><h3>✅ Bien choisir</h3><ol class="steps">
       <li>Préférez une note d'au moins 4,5 ★ avec beaucoup d'avis, dont des avis récents.</li>
@@ -495,7 +498,7 @@ function viewPro(id) {
 }
 
 function viewArnaque() {
-  title("🛡️ Anti-arnaque", true); nav("pros");
+  title("🛡️ Anti-arnaque", true); nav("contacts");
   V.innerHTML = `
     <div class="alerte">Les faux dépanneurs déposent des aimants et prospectus « numéros d'urgence » dans les boîtes aux lettres. Ils ne viennent ni de la mairie, ni du syndic. Ne les appelez pas.</div>
     <div class="card"><h3>⚖️ Vos droits</h3><ol class="steps">
@@ -522,8 +525,11 @@ function viewArnaque() {
 function viewReglages() {
   title("⚙️ Réglages", true); nav("");
   V.innerHTML = `
-    <div class="card"><h3>📍 Votre département</h3><p class="muted">Pour afficher le bon numéro de dépannage Enedis.</p>
-      <input id="dept" maxlength="3" inputmode="numeric" placeholder="ex. : 69" value="${esc(S.dept)}"></div>
+    <div class="card"><h3>📍 Votre commune</h3><p class="muted">Pour la météo, les contacts de la mairie et de la déchetterie, et le bon numéro Enedis.</p>
+      <p><b>${S.ville ? esc(S.ville.nom) + " (" + esc(S.ville.cp) + ")" : "Non renseignée"}</b></p><a class="btn light" href="#ville">${S.ville ? "Changer de commune" : "Indiquer ma commune"}</a>
+      <label>Département (rempli automatiquement)</label><input id="dept" maxlength="3" inputmode="numeric" placeholder="ex. : 69" value="${esc(S.dept)}"></div>
+    <div class="card"><h3>🌐 Infos en ligne</h3><p class="muted">À chaque ouverture, l'app récupère la météo (Météo-France), les actualités logement (service-public.gouv.fr), les rappels de produits (RappelConso), les contacts de votre commune (annuaire officiel, ADEME) et vérifie s'il existe une mise à jour. Seule votre commune est utilisée, jamais votre adresse. Sans connexion, tout le reste marche normalement.</p>
+      <button class="btn light" id="majchk">🔄 Vérifier les mises à jour</button></div>
     <div class="card"><h3>💾 Sauvegarde</h3><p class="muted">Vos données restent sur ce téléphone. Pour les garder en cas de changement de téléphone, exportez-les (sans les photos).</p>
       <button class="btn light" id="exp">Exporter mes données</button>
       <details><summary class="muted" style="padding:6px 0">Importer une sauvegarde</summary>
@@ -533,6 +539,13 @@ function viewReglages() {
       <p class="muted">Les conseils de cette application sont donnés à titre indicatif, pour des interventions simples. Ils ne remplacent pas la notice de vos appareils ni l'avis d'un professionnel. En cas de doute, et pour tout ce qui touche au gaz ou à l'intérieur du tableau électrique, faites appel à un professionnel qualifié.</p>
       <a class="btn no" href="#bienvenue">Revoir l'écran d'accueil</a></div>`;
   document.getElementById("dept").oninput = e => { S.dept = e.target.value.trim().toUpperCase(); save(); };
+  document.getElementById("majchk").onclick = async e => {
+    e.target.textContent = "Vérification…";
+    const m = await checkMaj(); viewAccueil.maj = m;
+    if (m.ok && m.plus) { if (confirm("Nouvelle version " + m.v.versionName + " disponible. L'installer maintenant ?")) majGo(m); }
+    else toast(m.ok ? "SOS Maison est à jour (version " + VERSION + ")" : "Pas de connexion");
+    e.target.textContent = "🔄 Vérifier les mises à jour";
+  };
   const ex = document.getElementById("exp");
   if (ex) ex.onclick = () => shareText("SOSMAISON:" + JSON.stringify(S));
   document.getElementById("impok").onclick = () => {
@@ -554,12 +567,14 @@ function viewWelcome() {
       <div><i class="dot o"></i><span><b>Prudence</b> : possible, en suivant bien les consignes</span></div>
       <div><i class="dot r"></i><span><b>Professionnel obligatoire</b> : n'y touchez pas</span></div></div>
     <div class="info" style="text-align:left">📴 Les guides marchent <b>sans internet</b>, même pendant une coupure de courant.</div>
-    <div class="card" style="text-align:left"><label style="margin-top:0">Votre département (pour le numéro Enedis)</label>
-      <input id="wd" maxlength="3" inputmode="numeric" placeholder="ex. : 69" value="${esc(S.dept)}"></div>
+    <div class="card" style="text-align:left"><h3>📍 Votre commune</h3><p class="muted">Pour la météo et les alertes du jour, les contacts de votre mairie, de la déchetterie et le bon numéro Enedis. Facultatif.</p>
+      ${S.ville ? `<div class="info">✅ ${esc(S.ville.nom)} (${esc(S.ville.cp)})</div>` : `<div id="vp"></div>`}</div>
     <p class="muted" style="text-align:left">Conseils indicatifs : en cas de doute, et pour tout ce qui touche au gaz ou à l'intérieur du tableau électrique, appelez un professionnel.</p>
     <button class="btn" id="go">C'est parti</button><p class="muted">Version ${VERSION} · Créé par José</p></div>`;
+  const vp = document.getElementById("vp");
+  if (vp) villePicker(vp, () => { toast("Commune : " + S.ville.nom); viewWelcome(); });
   document.getElementById("go").onclick = () => {
-    S.dept = document.getElementById("wd").value.trim().toUpperCase(); S.vu = VERSION; save();
+    S.vu = VERSION; save();
     document.getElementById("nav").style.display = ""; location.replace("#");
   };
 }
@@ -574,9 +589,7 @@ function viewWelcome() {
   Object.values(PROS).forEach(p => { p.fait = fix(p.fait); p.prix = fix(p.prix); });
 })();
 
-// Démarrage
-syncRappels();
-render();
+// Démarrage : voir la fin de jour.js (chargé après ce fichier).
 
 // Cache la barre du bas quand le clavier est ouvert.
 document.addEventListener("focusin", e => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== "file" && e.target.type !== "checkbox") document.body.classList.add("kb"); });

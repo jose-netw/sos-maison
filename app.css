@@ -26,8 +26,8 @@ nav#nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; display: f
   border-top: 1px solid var(--ligne); box-shadow: 0 -4px 16px rgba(16,30,50,.06);
   padding: 6px 4px calc(6px + var(--bot)); }
 nav#nav a { flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: 3px;
-  font-size: 12px; font-weight: 600; color: var(--gris); padding: 2px 0; }
-nav#nav a span { display: flex; align-items: center; justify-content: center; width: 58px; height: 32px; border-radius: 16px;
+  font-size: 11.5px; font-weight: 600; color: var(--gris); padding: 2px 0; white-space: nowrap; }
+nav#nav a span { display: flex; align-items: center; justify-content: center; width: 52px; height: 32px; border-radius: 16px;
   font-size: 20px; filter: grayscale(1); opacity: .55; transition: background .2s, opacity .2s; }
 nav#nav a.on { color: var(--bleu); font-weight: 800; }
 nav#nav a.on span { background: #DCE8F7; filter: none; opacity: 1; }
@@ -121,3 +121,49 @@ textarea { min-height: 80px; }
 .toast.show { opacity: .95; }
 .warn-banner { display: block; background: #FFF4E5; border: 1.5px solid #FFD8A8; color: #8A3B00; border-radius: 12px; padding: 12px 14px; margin: 10px 0; font-weight: 600; }
 body.kb nav#nav { display: none !important; }
+
+/* ───── Écran d'accueil ───── */
+.center { text-align: center; }
+.hello { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 2px 12px; }
+.hello b { font-size: 20px; color: var(--bleu); }
+.ville { flex: none; max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #fff; border: 1.5px solid var(--ligne);
+  border-radius: 20px; padding: 7px 12px; font-size: 14px; font-weight: 700; color: var(--bleu2); }
+#qf { margin: 0 0 12px; }
+.fgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fgrid a { background: #fff; border-radius: 14px; padding: 10px 6px 9px; text-align: center; color: var(--texte);
+  box-shadow: 0 1px 3px rgba(16,30,50,.08); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.fgrid a span { font-size: 26px; line-height: 1.2; }
+.fgrid a b { font-size: 14px; }
+.fgrid a small { font-size: 11.5px; color: var(--gris); line-height: 1.25; }
+.fgrid a.red { background: linear-gradient(135deg, #D32F2F, #A31515); color: #fff; }
+.fgrid a.red small { color: #FFE3E3; }
+.wx-now { display: flex; align-items: center; gap: 12px; }
+.wx-now .wx-i { font-size: 40px; line-height: 1; }
+.wx-now b { font-size: 22px; }
+.wx-days { display: flex; gap: 8px; margin: 12px 0 8px; }
+.wx-days div { flex: 1; background: #F3F6FA; border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; }
+.wx-days span { font-size: 22px; }
+.wx-days small { font-size: 12.5px; color: var(--gris); }
+.wx-days small b { color: var(--texte); }
+.wx-al { border-radius: 12px; padding: 11px 14px; margin: 10px 0; border-left: 5px solid var(--orange); background: #FFF4E5; }
+.wx-al.r { border-left-color: var(--rouge); background: #FDECEC; }
+.wx-al b { display: block; font-size: 15.5px; }
+.wx-al p { font-size: 14.5px; margin: 4px 0; }
+.wx-al a { font-weight: 700; font-size: 14.5px; }
+.news { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--ligne); color: var(--texte); }
+.news:last-of-type { border-bottom: 0; }
+.news small { color: var(--gris); font-size: 12.5px; }
+.news b { font-weight: 600; font-size: 15px; }
+.news.rap { flex-direction: row; gap: 10px; align-items: flex-start; }
+.news.rap img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; flex: none; background: #F3F6FA; }
+.news.rap span { display: flex; flex-direction: column; gap: 2px; }
+.news .risk { color: var(--rouge); font-weight: 600; }
+.maj { border: 2px solid var(--vert); }
+/* ───── Contacts ───── */
+.ct { background: #fff; border-radius: 14px; padding: 12px 14px; margin: 8px 0; box-shadow: 0 1px 3px rgba(16,30,50,.08); }
+.ct-h { display: flex; gap: 10px; align-items: flex-start; }
+.ct-i { font-size: 24px; line-height: 1.2; flex: none; }
+.ct-h b { font-size: 15.5px; }
+.ct-h .muted { font-size: 13.5px; }
+.ct-a { display: flex; flex-wrap: wrap; align-items: center; }
+.ct-a .btn.small { padding: 8px 12px; font-size: 14px; }

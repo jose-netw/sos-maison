@@ -1,0 +1,26 @@
+# Chaque matin : relève les actualités logement de service-public.gouv.fr dans infos.json
+# (affichées sur l'écran d'accueil de SOS Maison).
+name: Actualités logement
+on:
+  schedule:
+    - cron: "37 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/infos.py
+      - name: Enregistrer si quelque chose a changé
+        run: |
+          if git diff --quiet -- infos.json; then echo "Pas de changement"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add infos.json
+          git commit -m "Actualités logement du $(date +%F)"
+          git push
