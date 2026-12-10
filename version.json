@@ -1,6 +1,6 @@
 {
- "versionCode": 6,
- "versionName": "1.5",
- "notes": "Modes d'emploi : l'application trouve la notice de vos appareils et la garde sur le téléphone, lisible même sans connexion. Lien vers la politique de confidentialité.",
- "apk": "https://github.com/jose-netw/sos-maison/releases/download/v1.5/SosMaison.apk"
+ "versionCode": 9,
+ "versionName": "1.7",
+ "notes": "Nouvelle page d'accueil à l'ouverture : résumé du jour et gros boutons vers Dépanner, Urgence, Codes erreur et Carnet. Présentation de l'appli au premier lancement.",
+ "apk": "https://github.com/jose-netw/sos-maison/releases/download/v1.7/SosMaison.apk"
 }
